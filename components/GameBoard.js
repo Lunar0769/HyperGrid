@@ -69,7 +69,7 @@ export default function GameBoard({
             </p>
           ) : (
             <p className="spectator-indicator">
-              👁️ Spectating - {currentPlayer}'s turn
+              👁️ Spectating - {currentPlayer}&apos;s turn
             </p>
           )
         )}

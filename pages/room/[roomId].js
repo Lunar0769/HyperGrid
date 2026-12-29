@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import io from 'socket.io-client'
-import ParticleBackground from '../../components/ParticleBackground'
+import Seo from '../../components/Seo'
+import { SOCKET_URL } from '../../lib/config'
 import GameBoard from '../../components/GameBoard'
 import RoomInfo from '../../components/RoomInfo'
 import ConnectionLoader from '../../components/ConnectionLoader'
@@ -32,51 +33,26 @@ export default function Room() {
   useEffect(() => {
     if (!roomId || !username) return
 
-    // Use deployed Render backend
-    const socketUrl = 'https://hypergrid-u9d2.onrender.com'
-    console.log('Connecting to WebSocket server:', socketUrl)
-    const newSocket = io(socketUrl)
+    const newSocket = io(SOCKET_URL)
     setSocket(newSocket)
 
-    console.log('Emitting joinRoom:', { roomId, username, isHost: host === 'true' })
-    newSocket.emit('joinRoom', {
-      roomId,
-      username,
-      isHost: host === 'true'
-    })
-
+    // Joining on every connect also covers a dropped connection.
     newSocket.on('connect', () => {
-      console.log('✅ Connected to WebSocket server')
       setConnected(true)
+      newSocket.emit('joinRoom', { roomId, username, isHost: host === 'true' })
     })
-
-    newSocket.on('connect_error', (error) => {
-      console.error('❌ WebSocket connection error:', error)
-      setConnected(false)
-    })
+    newSocket.on('connect_error', () => setConnected(false))
 
     newSocket.on('disconnect', () => {
-      console.log('Disconnected from server')
       setConnected(false)
     })
 
     newSocket.on('roomUpdate', (data) => {
-      console.log('Room update received:', data)
       setRoomData(data)
     })
 
     newSocket.on('gameUpdate', (data) => {
-      console.log('Game update received:', data)
       setGameState(data)
-    })
-
-    newSocket.on('playerMove', (data) => {
-      setGameState(prev => ({
-        ...prev,
-        boards: data.boards,
-        nextBoard: data.nextBoard,
-        currentPlayer: data.currentPlayer
-      }))
     })
 
     return () => newSocket.close()
@@ -89,9 +65,7 @@ export default function Room() {
   }
 
   const selectBoard = (boardIndex) => {
-    console.log('selectBoard called:', { boardIndex, canChooseBoard: gameState.canChooseBoard, gameStatus: gameState.gameStatus })
     if (socket && gameState.gameStatus === 'playing' && gameState.canChooseBoard) {
-      console.log('Emitting selectBoard:', { roomId, boardIndex })
       socket.emit('selectBoard', { roomId, boardIndex })
     }
   }
@@ -118,7 +92,7 @@ export default function Room() {
 
   return (
     <div className="room-container-tech">
-      <ParticleBackground />
+      <Seo title="HYPERGRID room" description="Ultimate Tic Tac Toe room." path="/hypergrid" noindex />
 
       {/* Top Header */}
       <div className="tech-header">

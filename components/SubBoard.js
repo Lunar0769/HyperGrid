@@ -47,7 +47,6 @@ export default function SubBoard({
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()
-            console.log('Board overlay clicked:', boardIndex)
             onBoardSelect()
           }}
         >

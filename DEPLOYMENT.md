@@ -1,78 +1,42 @@
-# Deployment Guide
+# Deployment
 
-This project requires two separate deployments:
-1. **Frontend (Next.js)** → Vercel
-2. **WebSocket Server** → Railway
+There are two parts: the Next.js site (for example on Vercel) and the socket server (for example on Render or Railway).
 
-## 1. Deploy WebSocket Server to Railway
+**Release both together.** Version 2 changed the messages between the site and the server. A new site with an old server cannot open HyperPoly, HyperMafia or HyperNames rooms.
 
-### Option A: Using Railway CLI
-1. Install Railway CLI: `npm install -g @railway/cli`
-2. Login: `railway login`
-3. Create new project: `railway new`
-4. Create a new folder for server deployment:
-   ```bash
-   mkdir server-deploy
-   cp server.js server-deploy/
-   cp server-package.json server-deploy/package.json
-   cp railway.json server-deploy/
-   cp Procfile server-deploy/
-   cd server-deploy
-   ```
-5. Deploy: `railway up`
+## 1. Socket server
 
-### Option B: Using GitHub Integration
-1. Create a new repository for just the server
-2. Copy these files to the new repo:
-   - `server.js`
-   - `server-package.json` (rename to `package.json`)
-   - `railway.json`
-   - `Procfile`
-3. Connect the repo to Railway
-4. Deploy automatically
+Deploy this repository with the start command `node server.js`. The health check path is `/health`.
 
-### Get your Railway URL
-After deployment, Railway will provide a URL like: `https://your-app-name.railway.app`
+To deploy only the server, copy these:
 
-## 2. Deploy Frontend to Vercel
-
-1. Push your frontend code to GitHub
-2. Connect your GitHub repo to Vercel
-3. Add environment variable in Vercel dashboard:
-   - Key: `NEXT_PUBLIC_SOCKET_URL`
-   - Value: `https://your-railway-app.railway.app` (your Railway URL)
-4. Deploy
-
-## 3. Update CORS in server.js
-
-Before deploying, update the CORS origin in `server.js` to include your Vercel URL:
-
-```javascript
-cors: {
-  origin: [
-    "http://localhost:3000",
-    "https://your-vercel-app.vercel.app", // Replace with your actual Vercel URL
-    /\.vercel\.app$/
-  ],
-  methods: ["GET", "POST"],
-  credentials: true
-}
+```bash
+mkdir server-deploy
+cp -r server.js server shared railway.json Procfile server-deploy/
+cp server-package.json server-deploy/package.json
 ```
 
-## 4. Test the Deployment
+`server.js` does not start without the `server/` and `shared/` folders.
 
-1. Visit your Vercel URL
-2. Create a room and test the multiplayer functionality
-3. Check Railway logs if there are any connection issues
+| Variable | Meaning |
+| --- | --- |
+| `PORT` | Usually set by the host. Defaults to 3001. |
+| `ALLOWED_ORIGINS` | Comma-separated site addresses that may connect, such as `https://example.com`. |
 
-## Environment Variables Summary
+Rooms are kept in memory, so run a single instance. A restart ends the games in progress.
 
-### Local Development (.env.local)
-```
-NEXT_PUBLIC_SOCKET_URL=http://localhost:3001
-```
+## 2. Site
 
-### Production (Vercel Environment Variables)
-```
-NEXT_PUBLIC_SOCKET_URL=https://your-railway-app.railway.app
-```
+| Variable | Meaning |
+| --- | --- |
+| `NEXT_PUBLIC_SOCKET_URL` | Address of the socket server. |
+| `NEXT_PUBLIC_SITE_URL` | Public address of the site, such as `https://example.com`. Used for canonical links, the sitemap and share images. |
+
+Both are read at build time, so rebuild after changing them.
+
+## 3. Check it
+
+1. Open `/health` on the socket server.
+2. Create a HyperPoly room and join it from a second browser.
+3. Open `/sitemap.xml` and check that the addresses use your domain.
+4. Submit the sitemap in Google Search Console.

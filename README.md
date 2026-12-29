@@ -1,146 +1,55 @@
-# 🎮 Hyper Grid - Multiplayer Game
+# HyperGrid Game Hub
 
-A real-time multiplayer Ultimate Tic Tac Toe game built with Next.js and Socket.IO, featuring animated dotted surface effects and room management.
+Free browser games: play friends in a room, or let bots fill the seats. Built with Next.js and Socket.IO.
 
-![Game Screenshot](https://via.placeholder.com/800x400/1a1a2e/16213e?text=Mega+Tic+Tac+Toe)
+| Game | Type | Players |
+| --- | --- | --- |
+| HyperGrid | Ultimate Tic Tac Toe | 2, plus spectators |
+| HyperPoly | Property trading, auctions, trades | 1-4 |
+| HyperMafia | Social deduction | 4-12 seats, bots fill in |
+| HyperNames | Word clues in two teams | 1-8 |
+| HyperBlocks | Block puzzle | 1 |
+| HyperArrows | Arrow escape | 1 |
+| HyperSort | Liquid sort | 1 |
+| HyperMahjong | Mahjong solitaire | 1 |
 
-## Features
+## Run it locally
 
-- **Ultimate Tic Tac Toe Rules**: 9 sub-boards in a 3x3 grid with strategic gameplay
-- **Real-time Multiplayer**: WebSocket-based synchronization using Socket.IO
-- **Room Management**: Host controls who can play, spectator mode
-- **Particle Background**: Animated particle effects for visual appeal
-- **Responsive Design**: Works on desktop and mobile devices
+Needs Node.js 18.17 or newer.
 
-## Game Rules
-
-1. The game consists of 9 small tic-tac-toe boards arranged in a 3×3 grid
-2. After the first move, each move forces the opponent to play in the corresponding sub-board
-3. If a sub-board is won or filled, it's marked and no more moves can be played there
-4. If sent to a completed board, players can choose any available board
-5. Win by getting three sub-boards in a row on the main grid
-
-## Setup Instructions
-
-### Prerequisites
-- Node.js (v14 or higher)
-- npm or yarn
-
-### Installation
-
-1. **Clone or download the project files**
-
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Start the development servers**:
-   ```bash
-   npm run dev:full
-   ```
-   
-   This will start both the Next.js frontend (port 3000) and Socket.IO server (port 3001).
-
-   Alternatively, you can run them separately:
-   ```bash
-   # Terminal 1 - Socket.IO Server
-   npm run server
-   
-   # Terminal 2 - Next.js Frontend
-   npm run dev
-   ```
-
-4. **Open your browser** and navigate to `http://localhost:3000`
-
-## How to Play
-
-### Creating a Room
-1. Enter your name on the home page
-2. Click "Create Room" to generate a new room
-3. Share the room ID with other players
-
-### Joining a Room
-1. Enter your name and the room ID
-2. Click "Join Room"
-3. Wait for the host to assign player roles
-
-### Host Controls
-- Assign X and O roles to players
-- Start the game when both players are assigned
-- Other participants become spectators
-
-### Gameplay
-- Only assigned players can make moves
-- Click on cells in the active sub-board (highlighted in green)
-- Follow Ultimate Tic Tac Toe rules for board selection
-
-## Project Structure
-
-```
-├── components/
-│   ├── Cell.js              # Individual cell component
-│   ├── GameBoard.js         # Main game board with 9 sub-boards
-│   ├── ParticleBackground.js # Animated particle effects
-│   ├── RoomInfo.js          # Room management sidebar
-│   └── SubBoard.js          # 3x3 sub-board component
-├── pages/
-│   ├── _app.js              # Next.js app wrapper
-│   ├── index.js             # Home page (create/join room)
-│   └── room/[roomId].js     # Game room page
-├── styles/
-│   └── globals.css          # Global styles and responsive design
-├── server.js                # Socket.IO server with game logic
-└── package.json             # Dependencies and scripts
+```bash
+npm install
+npm run dev:full
 ```
 
-## Technical Details
+Open http://localhost:3000. The socket server runs on port 3001. Solo games and puzzles run in the browser and do not need the socket server.
 
-### Frontend (Next.js)
-- React hooks for state management
-- Socket.IO client for real-time communication
-- Canvas-based particle animation
-- CSS Grid for responsive game board layout
+```bash
+npm test        # game rules, bots and the socket server
+npm run lint
+npm run build
+```
 
-### Backend (Socket.IO)
-- Room-based game sessions
-- Real-time move synchronization
-- Game state validation
-- Player role management
+## Project structure
 
-### Game Logic
-- Ultimate Tic Tac Toe rule enforcement
-- Sub-board win detection
-- Turn management
-- Active board highlighting
+```
+shared/       Game rules and bots, used by both the server and the browser
+  room.js     Seats, reconnects, timers and bot takeover
+  poly/ mafia/ names/ puzzles/
+server.js     Socket server entry: health check, rate limit, shutdown
+server/       HyperGrid rooms and the shared room handlers
+pages/        One page per game, plus sitemap.xml and robots.txt
+components/   Page shell, lobby and game screens
+lib/games.js  Game catalog: home cards, page text, sitemap and search metadata
+tests/
+```
 
-## Customization
+To add a game, add an entry to `lib/games.js` and create its page. The home page and sitemap pick it up from the catalog.
 
-### Styling
-- Modify `styles/globals.css` for visual changes
-- Particle effects can be customized in `components/ParticleBackground.js`
-- Color scheme uses CSS custom properties for easy theming
+## Settings
 
-### Game Rules
-- Server-side game logic is in the `GameRoom` class in `server.js`
-- Client-side validation in `components/GameBoard.js`
-
-## Deployment
-
-### Frontend (Vercel/Netlify)
-1. Build the Next.js app: `npm run build`
-2. Deploy the `out` folder to your hosting service
-
-### Backend (Heroku/Railway)
-1. Deploy `server.js` to your Node.js hosting service
-2. Update the Socket.IO URL in `pages/room/[roomId].js`
-
-## Troubleshooting
-
-- **Connection Issues**: Ensure both frontend (3000) and backend (3001) are running
-- **Room Not Found**: Check that the room ID is correct and the server is running
-- **Moves Not Working**: Verify you're assigned as a player and it's your turn
+See `.env.example` for the variables and [DEPLOYMENT.md](DEPLOYMENT.md) for hosting.
 
 ## License
 
-This project is open source and available under the MIT License.
+MIT
